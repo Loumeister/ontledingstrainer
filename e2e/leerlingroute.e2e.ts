@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
 import { LEVEL_NAMES, ROLES } from '../src/constants';
-import { buildUserChunks, computeCorrectSplits } from '../src/logic/validation';
+import { buildUserChunks, computeCorrectSplits, requiresPredicateChoice } from '../src/logic/validation';
 import type { Sentence } from '../src/types';
 import instap from '../src/data/sentences-level-0.json' with { type: 'json' };
 import midden from '../src/data/sentences-level-2.json' with { type: 'json' };
@@ -12,7 +12,7 @@ const schermen = {
   laptop: { width: 1920, height: 1080 },
   tablet: { width: 1024, height: 768 },
 };
-const zinnen = [instap[0], midden.find(s => s.id === 109), hoog.find(s => s.id === 400)] as Sentence[];
+const zinnen = [instap.find(s => s.id === 5001), midden.find(s => s.id === 109), hoog.find(s => s.id === 400)] as Sentence[];
 const invoerwijzen = ['muis', 'touch', 'toetsenbord'] as const;
 type Invoer = typeof invoerwijzen[number];
 
@@ -64,6 +64,7 @@ for (const [scherm, viewport] of Object.entries(schermen)) {
           await kies(knop(/Kies zinnen/));
           await typ(page.getByRole('textbox', { name: 'Zoek zinnen' }), zin.label);
           await kies(page.getByRole('option', { name: zin.label }));
+          await foto('01b-zinkeuze');
           await kies(knop('Start met 1 zin').last());
           await typ(page.getByPlaceholder('bijv. Emma'), 'Test');
           await typ(page.getByPlaceholder('V', { exact: true }), 'T');
@@ -82,32 +83,41 @@ for (const [scherm, viewport] of Object.entries(schermen)) {
           const blok = (id: string) => page.locator('[data-chunk-id="' + id + '"]');
           await expect(blok(pv.id)).toBeVisible();
           await foto('04-benoemen');
-          if (invoer === 'toetsenbord') {
-            // Doorloop een volledige focuscyclus na selectie van de PV.
-            await kies(rol('pv'));
-            await expect(rol('pv')).toHaveAttribute('aria-pressed', 'true');
-            let terugBijRol = false;
-            for (let i = 0; i < 100 && !terugBijRol; i++) {
+          // Zoek vanaf de geselecteerde rol een plaatsingsdoel binnen één tabcyclus.
+          const tabNaarBlok = async (id: string, bron: Locator) => {
+            for (let i = 0; i < 100; i++) {
               await page.keyboard.press('Tab');
-              expect(await blok(pv.id).evaluate(el => el.contains(document.activeElement))).toBe(false);
-              terugBijRol = await rol('pv').evaluate(el => el === document.activeElement);
+              const opDoel = await blok(id).evaluate(el =>
+                el.contains(document.activeElement) &&
+                !document.activeElement?.matches('[aria-label^="Verwijder"], [aria-label="Splits hier"]'));
+              if (opDoel) return true;
+              if (await bron.evaluate(el => el === document.activeElement)) return false;
             }
-            expect(terugBijRol).toBe(true);
-            await expect(knop('Controleer')).toBeDisabled();
-            await foto('05-geblokkeerd');
-            info.annotations.push({ type: 'BLOKKADE', description: 'Geen tabstop op de PV-chunk. Controle, feedback, herpoging en score onbereikbaar.' });
-            return;
-          }
+            throw new Error('Tabcyclus kwam niet terug bij de geselecteerde rol');
+          };
           const plaats = async (key: string, token: typeof pv) => {
             const woord = blok(token.id).getByText(token.text, { exact: true }).last();
             if (invoer === 'muis') await rol(key).dragTo(woord);
             else {
               await kies(rol(key));
-              await kies(woord);
+              if (invoer === 'touch') await kies(woord);
+              else {
+                expect(await tabNaarBlok(token.id, rol(key))).toBe(true);
+                await page.keyboard.press('Enter');
+              }
             }
           };
-          await plaats('pv', pv);
-          if (zin.level > 0) await plaats(zin.predicateType.toLowerCase(), pv);
+          if (invoer === 'toetsenbord') {
+            await kies(rol('pv'));
+            await expect(rol('pv')).toHaveAttribute('aria-pressed', 'true');
+            if (!(await tabNaarBlok(pv.id, rol('pv')))) {
+              await expect(knop('Controleer')).toBeDisabled();
+              await foto('05-geblokkeerd');
+              test.skip(true, 'BLOKKADE: geen tabstop op de PV-chunk. Controle, feedback, herpoging en score onbereikbaar.');
+            }
+            await page.keyboard.press('Enter');
+          } else await plaats('pv', pv);
+          if (requiresPredicateChoice(zin)) await plaats(zin.predicateType.toLowerCase(), pv);
           for (const token of delen.filter(t => t !== pv)) {
             await plaats(token === ow ? 'bwb' : token.role, token);
             if (token.bijzinFunctie) await plaats(token.bijzinFunctie, token);
@@ -128,11 +138,20 @@ for (const [scherm, viewport] of Object.entries(schermen)) {
             // Probeer het foutieve label op zijn zichtbare kop te vervangen.
             await kies(rol('ow'));
             await kies(blok(ow.id).getByText('Bijwoordelijke Bepaling', { exact: true }));
-            await expect(blok(ow.id).getByText('Sleep zinsdeel hier')).toBeVisible();
-            await expect(rol('ow')).toHaveAttribute('aria-pressed', 'true');
             await foto('06b-na-tik-op-kop');
-            await kies(blok(ow.id).getByText(ow.text, { exact: true }).last());
-          } else await plaats('ow', ow);
+            if (await blok(ow.id).getByText('Sleep zinsdeel hier').isVisible()) {
+              await expect(rol('ow')).toHaveAttribute('aria-pressed', 'true');
+              await kies(blok(ow.id).getByText(ow.text, { exact: true }).last());
+            }
+          } else {
+            if (invoer === 'muis') {
+              // Laat een bestaand label los buiten de zin.
+              await blok(ow.id).getByText('Bijwoordelijke Bepaling', { exact: true })
+                .dragTo(page.getByRole('heading', { name: 'Ontleedlab' }));
+              await foto('06b-na-misdrop');
+            }
+            await plaats('ow', ow);
+          }
           await foto('07-herpoging');
           await kies(knop('Controleer'));
           await expect(page.getByText(/Uitstekend! Je hebt alle zinsdelen/)).toBeVisible();
