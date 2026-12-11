@@ -126,6 +126,19 @@ export const SentenceChunk: React.FC<SentenceChunkProps> = ({
 
   const chunkId = tokens[0].id;
 
+  // Toetsenbordplaatsing: alleen tabbaar als er een geselecteerde rol is om te plaatsen (zelfde route als tikken).
+  const plaatsDoel = (doel: string, className: string) => ({ className: `${className} focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none`, ...(selectedRole && onTapPlaceChunk ? {
+    role: 'button' as const,
+    tabIndex: 0,
+    'aria-label': `Plaats de gekozen rol bij ${doel} van "${tokens.map(t => t.text).join(' ')}"`,
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      e.stopPropagation();
+      onTapPlaceChunk(chunkId);
+    },
+  } : {}) });
+
   // Show bijzin function row when the sentence data expects a bijzinFunctie for this chunk
   // and the user has assigned 'bijzin' as the main chunk role
   const showBijzinFunctieRow = hasBijzinFunctie && assignedRole?.key === 'bijzin';
@@ -208,7 +221,7 @@ export const SentenceChunk: React.FC<SentenceChunkProps> = ({
           {assignedPredicateType ? (
             <div className="flex items-center gap-2 w-full justify-center px-2 relative group/predtype">
               <span className="text-[10px] text-slate-400 dark:text-slate-500 mr-1">gezegde:</span>
-              <span className="relative z-10">{assignedPredicateType.shortLabel}</span>
+              <span {...plaatsDoel('het gezegdetype', 'relative z-10')}>{assignedPredicateType.shortLabel}</span>
               <button
                 onClick={(e) => { e.stopPropagation(); onRemovePredicateType?.(chunkId); }}
                 className="flex absolute right-0 hover:bg-black/10 dark:hover:bg-white/10 rounded-full w-4 h-4 items-center justify-center transition-colors z-20 text-[10px] focus-visible:ring-2 focus-visible:ring-blue-500"
@@ -219,7 +232,7 @@ export const SentenceChunk: React.FC<SentenceChunkProps> = ({
               </button>
             </div>
           ) : (
-            <span className="text-[10px]">Sleep WG of NG hier</span>
+            <span {...plaatsDoel('het gezegdetype', 'text-[10px]')}>Sleep WG of NG hier</span>
           )}
         </div>
       )}
@@ -254,7 +267,7 @@ export const SentenceChunk: React.FC<SentenceChunkProps> = ({
             // Persistent (not hover-only) light-yellow badge: PV now carries the nested gezegdetype
             // row above it, so it should always be obvious that it can be deselected again.
             <div className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-700 shadow-sm">
-              <span className="relative z-10">{assignedRole.label}</span>
+              <span {...plaatsDoel('het zinsdeel', 'relative z-10')}>{assignedRole.label}</span>
               <button
                 onClick={(e) => { e.stopPropagation(); onRemoveRole(chunkId); }}
                 className="flex hover:bg-black/10 dark:hover:bg-white/10 rounded-full w-4 h-4 items-center justify-center transition-colors z-20 text-[11px] focus-visible:ring-2 focus-visible:ring-blue-500"
@@ -266,7 +279,7 @@ export const SentenceChunk: React.FC<SentenceChunkProps> = ({
             </div>
           ) : (
             <div className="flex items-center gap-2 w-full justify-center px-2 relative group/header">
-              <span className="relative z-10">{assignedRole.label}</span>
+              <span {...plaatsDoel('het zinsdeel', 'relative z-10')}>{assignedRole.label}</span>
               <button
                 onClick={(e) => { e.stopPropagation(); onRemoveRole(chunkId); }}
                 className="hidden group-hover/header:flex absolute right-0 hover:bg-black/10 dark:hover:bg-white/10 rounded-full w-5 h-5 items-center justify-center transition-colors z-20 focus-visible:ring-2 focus-visible:ring-blue-500"
@@ -278,7 +291,7 @@ export const SentenceChunk: React.FC<SentenceChunkProps> = ({
             </div>
           )
         ) : (
-          "Sleep zinsdeel hier"
+          <span {...plaatsDoel('het zinsdeel', '')}>Sleep zinsdeel hier</span>
         )}
       </div>
 
@@ -308,7 +321,7 @@ export const SentenceChunk: React.FC<SentenceChunkProps> = ({
           {assignedBijzinFunctie ? (
             <div className="flex items-center gap-2 w-full justify-center px-2 relative group/functie">
               <span className="text-[10px] text-slate-400 dark:text-slate-500 mr-1">functie:</span>
-              <span className="relative z-10">{assignedBijzinFunctie.label}</span>
+              <span {...plaatsDoel('de bijzinfunctie', 'relative z-10')}>{assignedBijzinFunctie.label}</span>
               <button
                 onClick={(e) => { e.stopPropagation(); onRemoveBijzinFunctie(chunkId); }}
                 className="hidden group-hover/functie:flex absolute right-0 hover:bg-black/10 dark:hover:bg-white/10 rounded-full w-4 h-4 items-center justify-center transition-colors z-20 text-[10px] focus-visible:ring-2 focus-visible:ring-blue-500"
@@ -319,7 +332,7 @@ export const SentenceChunk: React.FC<SentenceChunkProps> = ({
               </button>
             </div>
           ) : (
-            <span className="text-[10px]">Sleep functie hier (bijv. LV, BWB)</span>
+            <span {...plaatsDoel('de bijzinfunctie', 'text-[10px]')}>Sleep functie hier (bijv. LV, BWB)</span>
           )}
         </div>
       )}
