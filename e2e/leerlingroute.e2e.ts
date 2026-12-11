@@ -90,7 +90,10 @@ for (const [scherm, viewport] of Object.entries(schermen)) {
               const opDoel = await blok(id).evaluate(el =>
                 el.contains(document.activeElement) &&
                 !document.activeElement?.matches('[aria-label^="Verwijder"], [aria-label="Splits hier"]'));
-              if (opDoel) return true;
+              if (opDoel) {
+                await expect(page.locator(':focus')).not.toHaveCSS('box-shadow', 'none'); // zichtbare focus
+                return true;
+              }
               if (await bron.evaluate(el => el === document.activeElement)) return false;
             }
             throw new Error('Tabcyclus kwam niet terug bij de geselecteerde rol');
@@ -107,16 +110,7 @@ for (const [scherm, viewport] of Object.entries(schermen)) {
               }
             }
           };
-          if (invoer === 'toetsenbord') {
-            await kies(rol('pv'));
-            await expect(rol('pv')).toHaveAttribute('aria-pressed', 'true');
-            if (!(await tabNaarBlok(pv.id, rol('pv')))) {
-              await expect(knop('Controleer')).toBeDisabled();
-              await foto('05-geblokkeerd');
-              test.skip(true, 'BLOKKADE: geen tabstop op de PV-chunk. Controle, feedback, herpoging en score onbereikbaar.');
-            }
-            await page.keyboard.press('Enter');
-          } else await plaats('pv', pv);
+          await plaats('pv', pv);
           if (requiresPredicateChoice(zin)) await plaats(zin.predicateType.toLowerCase(), pv);
           for (const token of delen.filter(t => t !== pv)) {
             await plaats(token === ow ? 'bwb' : token.role, token);
