@@ -224,7 +224,7 @@ export const SentenceChunk: React.FC<SentenceChunkProps> = ({
               <span {...plaatsDoel('het gezegdetype', 'relative z-10')}>{assignedPredicateType.shortLabel}</span>
               <button
                 onClick={(e) => { e.stopPropagation(); onRemovePredicateType?.(chunkId); }}
-                className="flex absolute right-0 hover:bg-black/10 dark:hover:bg-white/10 rounded-full w-4 h-4 items-center justify-center transition-colors z-20 text-[10px] focus-visible:ring-2 focus-visible:ring-blue-500"
+                className="flex absolute right-0 hover:bg-black/10 dark:hover:bg-white/10 rounded-full w-6 h-6 items-center justify-center transition-colors z-20 text-[10px] focus-visible:ring-2 focus-visible:ring-blue-500"
                 title="Verwijder gezegdetype"
                 aria-label="Verwijder gezegdetype"
               >
@@ -252,11 +252,9 @@ export const SentenceChunk: React.FC<SentenceChunkProps> = ({
           e.dataTransfer.setData("text/move-from-chunk", chunkId);
           e.dataTransfer.effectAllowed = 'copyMove';
         }}
-        onDragEnd={(e) => {
-          if (e.dataTransfer.dropEffect === 'none') onRemoveRole(chunkId);
-        }}
         onClick={(e) => {
-          if (assignedRole) {
+          // Met een gekozen rol vervangt de tik het label (via de blokklik); alleen zonder keuze wist hij het.
+          if (assignedRole && !selectedRole) {
             e.stopPropagation();
             onRemoveRole(chunkId);
           }
@@ -266,11 +264,11 @@ export const SentenceChunk: React.FC<SentenceChunkProps> = ({
           assignedRole.key === 'pv' ? (
             // Persistent (not hover-only) light-yellow badge: PV now carries the nested gezegdetype
             // row above it, so it should always be obvious that it can be deselected again.
-            <div className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-700 shadow-sm">
+            <div className="flex items-center gap-1 px-2 py-0 rounded-md bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-700 shadow-sm">
               <span {...plaatsDoel('het zinsdeel', 'relative z-10')}>{assignedRole.label}</span>
               <button
                 onClick={(e) => { e.stopPropagation(); onRemoveRole(chunkId); }}
-                className="flex hover:bg-black/10 dark:hover:bg-white/10 rounded-full w-4 h-4 items-center justify-center transition-colors z-20 text-[11px] focus-visible:ring-2 focus-visible:ring-blue-500"
+                className="flex hover:bg-black/10 dark:hover:bg-white/10 rounded-full w-6 h-6 items-center justify-center transition-colors z-20 text-[11px] focus-visible:ring-2 focus-visible:ring-blue-500"
                 title="Verwijder benaming"
                 aria-label="Verwijder benaming"
               >
@@ -282,7 +280,7 @@ export const SentenceChunk: React.FC<SentenceChunkProps> = ({
               <span {...plaatsDoel('het zinsdeel', 'relative z-10')}>{assignedRole.label}</span>
               <button
                 onClick={(e) => { e.stopPropagation(); onRemoveRole(chunkId); }}
-                className="hidden group-hover/header:flex absolute right-0 hover:bg-black/10 dark:hover:bg-white/10 rounded-full w-5 h-5 items-center justify-center transition-colors z-20 focus-visible:ring-2 focus-visible:ring-blue-500"
+                className="hidden group-hover/header:flex absolute right-0 hover:bg-black/10 dark:hover:bg-white/10 rounded-full w-6 h-6 items-center justify-center transition-colors z-20 focus-visible:ring-2 focus-visible:ring-blue-500"
                 title="Verwijder benaming"
                 aria-label="Verwijder benaming"
               >
@@ -324,7 +322,7 @@ export const SentenceChunk: React.FC<SentenceChunkProps> = ({
               <span {...plaatsDoel('de bijzinfunctie', 'relative z-10')}>{assignedBijzinFunctie.label}</span>
               <button
                 onClick={(e) => { e.stopPropagation(); onRemoveBijzinFunctie(chunkId); }}
-                className="hidden group-hover/functie:flex absolute right-0 hover:bg-black/10 dark:hover:bg-white/10 rounded-full w-4 h-4 items-center justify-center transition-colors z-20 text-[10px] focus-visible:ring-2 focus-visible:ring-blue-500"
+                className="hidden group-hover/functie:flex absolute right-0 hover:bg-black/10 dark:hover:bg-white/10 rounded-full w-6 h-6 items-center justify-center transition-colors z-20 text-[10px] focus-visible:ring-2 focus-visible:ring-blue-500"
                 title="Verwijder functie"
                 aria-label="Verwijder functie"
               >
@@ -396,9 +394,6 @@ export const SentenceChunk: React.FC<SentenceChunkProps> = ({
                         e.dataTransfer.setData("text/role", subRole.key);
                         e.dataTransfer.setData("text/move-from-word", token.id);
                         e.dataTransfer.effectAllowed = 'copyMove';
-                      }}
-                      onDragEnd={(e) => {
-                        if (e.dataTransfer.dropEffect === 'none') onRemoveSubRole(token.id);
                       }}
                       onClick={(e) => { e.stopPropagation(); onRemoveSubRole(token.id); }}
                       title="Klik om te verwijderen · Sleep om te verplaatsen"

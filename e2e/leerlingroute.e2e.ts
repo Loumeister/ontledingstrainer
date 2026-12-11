@@ -128,21 +128,32 @@ for (const [scherm, viewport] of Object.entries(schermen)) {
             pvVerwijderknop: await blok(pv.id).getByRole('button', { name: 'Verwijder benaming' }).boundingBox(),
           };
           await writeFile(info.outputPath(prefix + '-meting.json'), JSON.stringify(meting, null, 2));
+          // Verwijderknopjes zijn minstens 24 × 24 CSS-pixels.
+          const knopjes = [blok(pv.id).getByRole('button', { name: 'Verwijder benaming' })];
+          if (requiresPredicateChoice(zin)) knopjes.push(blok(pv.id).getByRole('button', { name: 'Verwijder gezegdetype' }));
+          for (const verwijder of knopjes) {
+            const vak = (await verwijder.boundingBox())!;
+            expect(vak.width).toBeGreaterThanOrEqual(24);
+            expect(vak.height).toBeGreaterThanOrEqual(24);
+          }
           if (invoer === 'touch') {
             // Probeer het foutieve label op zijn zichtbare kop te vervangen.
             await kies(rol('ow'));
             await kies(blok(ow.id).getByText('Bijwoordelijke Bepaling', { exact: true }));
             await foto('06b-na-tik-op-kop');
-            if (await blok(ow.id).getByText('Sleep zinsdeel hier').isVisible()) {
-              await expect(rol('ow')).toHaveAttribute('aria-pressed', 'true');
-              await kies(blok(ow.id).getByText(ow.text, { exact: true }).last());
-            }
+            // Eén tik vervangt het label: de kop wordt nooit leeg en de keuze is verbruikt.
+            await expect(blok(ow.id).getByText(ROLES.find(r => r.key === 'ow')!.label, { exact: true })).toBeVisible();
+            await expect(blok(ow.id).getByText('Sleep zinsdeel hier')).toHaveCount(0);
+            await expect(rol('ow')).toHaveAttribute('aria-pressed', 'false');
           } else {
             if (invoer === 'muis') {
               // Laat een bestaand label los buiten de zin.
               await blok(ow.id).getByText('Bijwoordelijke Bepaling', { exact: true })
                 .dragTo(page.getByRole('heading', { name: 'Ontleedlab' }));
               await foto('06b-na-misdrop');
+              // De mislukte sleep laat het label op het bronblok staan.
+              await expect(blok(ow.id).getByText('Bijwoordelijke Bepaling', { exact: true })).toBeVisible();
+              await expect(blok(ow.id).getByText('Sleep zinsdeel hier')).toHaveCount(0);
             }
             await plaats('ow', ow);
           }
