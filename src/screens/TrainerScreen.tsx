@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
-import { ROLES, ROLES_PER_LEVEL } from '../constants';
+import { ROLES } from '../constants';
 import { RoleDefinition } from '../types';
 import { DraggableRole } from '../components/WordChip';
 import { SentenceChunk } from '../components/DropZone';
@@ -14,6 +14,7 @@ import { isBijzinFunctieAsked } from '../logic/validation';
 import { buildBijzinSentence, getBijzinTokenGroups, getLeerlingBijzin, isBijzinUnlocked } from '../logic/bijzinAnalysis';
 import { BijzinAnalysePanel } from '../components/BijzinAnalysePanel';
 import { getLadderStage } from '../logic/rollenladder';
+import { isRoleVisible } from '../logic/roleVisibility';
 import { requiresPredicateChoice } from '../logic/validation';
 
 type TrainerScreenProps = Pick<TrainerState,
@@ -594,28 +595,13 @@ const RoleToolbar: React.FC<RoleToolbarProps> = ({
   chunkLabels,
   ladderActiveRoles,
 }) => {
-  const levelRoles = selectedLevel ? ROLES_PER_LEVEL[selectedLevel] : null;
-
-  const isRoleVisible = (roleKey: string): boolean => {
-    // Ladder mode: hide roles not in the active stage (overrides all other visibility logic)
-    if (ladderActiveRoles && !ladderActiveRoles.includes(roleKey as import('../types').RoleKey)) return false;
-    // Always show if the current sentence contains this role.
-    // For 'wd', only match main role (t.role) — subRole 'wd' on PV is display-only and has no chunk to label.
-    if (roleKey === 'wd') {
-      if (currentSentence?.tokens.some(t => t.role === 'wd')) return true;
-    } else if (currentSentence?.tokens.some(t => t.role === roleKey || t.subRole === roleKey)) return true;
-    // No level selected → show everything (unless ladder is active, handled above)
-    if (!levelRoles) return true;
-    // Focus flag overrides
-    if (roleKey === 'vv' && (focusVV || includeVV)) return true;
-    if ((roleKey === 'bijzin' || roleKey === 'vw_neven' || roleKey === 'vw_onder') && focusBijzin) return true;
-    // Level set membership
-    return levelRoles.includes(roleKey as import('../types').RoleKey);
-  };
+  const isVisible = (roleKey: string) => isRoleVisible(roleKey, {
+    sentence: currentSentence, selectedLevel, includeVV, focusVV, focusBijzin, ladderActiveRoles,
+  });
 
   // Which groups have visible members (used to conditionally render separators)
-  const hasBijzinGroup = ROLES.some(r => ['bijzin', 'vw_neven'].includes(r.key as string) && isRoleVisible(r.key));
-  const hasBijstelling = isRoleVisible('bijst');
+  const hasBijzinGroup = ROLES.some(r => ['bijzin', 'vw_neven'].includes(r.key as string) && isVisible(r.key));
+  const hasBijstelling = isVisible('bijst');
 
   return (
     <div className="bg-white dark:bg-slate-800 p-2.5 md:p-4 rounded-xl shadow-md border border-slate-200 dark:border-slate-700 sticky top-0 z-[100] transition-all max-h-[34vh] md:max-h-none overflow-y-auto">
@@ -635,7 +621,7 @@ const RoleToolbar: React.FC<RoleToolbarProps> = ({
           <div className="flex flex-wrap gap-2 justify-center">
             {/* Main syntactic roles (PV, OW, LV, MV, BWB, VV) */}
             {ROLES.filter(r => !r.isSubOnly && !['wg', 'ng', 'bijzin', 'vw_neven', 'bijst'].includes(r.key as string))
-                  .filter(r => isRoleVisible(r.key))
+                  .filter(r => isVisible(r.key))
                   .map(role => (
               <DraggableRole key={role.key} role={role} onDragStart={handleDragStart} onDragEnd={handleDragEnd} isLargeFont={largeFont} isSelected={selectedRole === role.key} onSelect={onSelectRole} onTouchDropChunk={onTouchDropChunk} />
             ))}
@@ -644,7 +630,7 @@ const RoleToolbar: React.FC<RoleToolbarProps> = ({
 
             {/* WG, NG — always visible unless ladder hides them */}
             {ROLES.filter(r => !r.isSubOnly && ['wg', 'ng'].includes(r.key as string))
-                  .filter(r => isRoleVisible(r.key))
+                  .filter(r => isVisible(r.key))
                   .map(role => (
               <DraggableRole key={role.key} role={role} onDragStart={handleDragStart} onDragEnd={handleDragEnd} isLargeFont={largeFont} isSelected={selectedRole === role.key} onSelect={onSelectRole} onTouchDropChunk={onTouchDropChunk} />
             ))}
@@ -652,7 +638,7 @@ const RoleToolbar: React.FC<RoleToolbarProps> = ({
             {/* Bijzin, VW_Neven — level 3+ or focus/sentence override */}
             {hasBijzinGroup && <div className="w-6" />}
             {ROLES.filter(r => !r.isSubOnly && ['bijzin', 'vw_neven'].includes(r.key as string))
-                  .filter(r => isRoleVisible(r.key))
+                  .filter(r => isVisible(r.key))
                   .map(role => (
               <DraggableRole key={role.key} role={role} onDragStart={handleDragStart} onDragEnd={handleDragEnd} isLargeFont={largeFont} isSelected={selectedRole === role.key} onSelect={onSelectRole} onTouchDropChunk={onTouchDropChunk} />
             ))}
@@ -682,7 +668,7 @@ const RoleToolbar: React.FC<RoleToolbarProps> = ({
                   {ROLES.filter(r => r.isSubOnly)
                         // Only offer word labels that are actually checked. WWD/NWD and the BWB inside a
                         // zinsdeel are shown for every sentence so their presence gives nothing away.
-                        .filter(r => (r.key === 'bijv_bep' && includeBB && isRoleVisible(r.key))
+                        .filter(r => (r.key === 'bijv_bep' && includeBB && isVisible(r.key))
                           || (r.key === 'bijw_bep' && includeBijwBep && (!ladderActiveRoles || ladderActiveRoles.includes(r.key)))
                           || ((r.key === 'wwd' || r.key === 'nwd') && includeGezegdeDelen))
                         .map(role => (
