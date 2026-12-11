@@ -145,6 +145,24 @@ for (const [scherm, viewport] of Object.entries(schermen)) {
             await expect(blok(ow.id).getByText(ROLES.find(r => r.key === 'ow')!.label, { exact: true })).toBeVisible();
             await expect(blok(ow.id).getByText('Sleep zinsdeel hier')).toHaveCount(0);
             await expect(rol('ow')).toHaveAttribute('aria-pressed', 'false');
+            // Zelfde regel voor het gevulde gezegdetype en de bijzinfunctie: een tik met een gekozen rol wist niets.
+            if (requiresPredicateChoice(zin)) {
+              const type = zin.predicateType.toLowerCase();
+              const label = ROLES.find(r => r.key === type)!.shortLabel;
+              await kies(rol(type));
+              await kies(blok(pv.id).getByText(label, { exact: true }));
+              await expect(blok(pv.id).getByText(label, { exact: true })).toBeVisible();
+              await expect(blok(pv.id).getByText('Sleep WG of NG hier')).toHaveCount(0);
+              await expect(rol(type)).toHaveAttribute('aria-pressed', 'false');
+            }
+            const bijzin = delen.find(t => t.bijzinFunctie);
+            if (bijzin) {
+              const label = ROLES.find(r => r.key === bijzin.bijzinFunctie)!.label;
+              await kies(rol(bijzin.bijzinFunctie!));
+              await kies(blok(bijzin.id).getByText(label, { exact: true }));
+              await expect(blok(bijzin.id).getByText(label, { exact: true })).toBeVisible();
+              await expect(blok(bijzin.id).getByText('Bijzin', { exact: true })).toBeVisible(); // hoofdlabel blijft
+            }
           } else {
             if (invoer === 'muis') {
               // Laat een bestaand label los buiten de zin.

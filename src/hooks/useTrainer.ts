@@ -196,7 +196,7 @@ export interface TrainerState {
   selectedRole: RoleKey | null;
   handleSelectRole: (roleKey: RoleKey) => void;
   handleClearSelectedRole: () => void;
-  handleTapPlaceChunk: (chunkId: string) => void;
+  handleTapPlaceChunk: (chunkId: string, slot?: 'bijzinFunctie') => void;
   handleTapPlaceWord: (tokenId: string) => void;
   handleTouchDrop: (chunkId: string, roleKey: string) => void;
 
@@ -945,7 +945,7 @@ export function useTrainer(): TrainerState {
   // that hasn't been filled yet, route the drop to bijzinFunctieLabels instead of chunkLabels.
   // Same idea for 'pv': once a chunk is labeled PV, a WG/NG drop routes to predicateTypeLabels
   // instead of overwriting the PV label — the gezegdetype is a sub-choice on the PV chunk.
-  const routeChunkDrop = (chunkId: string, roleKey: RoleKey) => {
+  const routeChunkDrop = (chunkId: string, roleKey: RoleKey, slot?: 'bijzinFunctie') => {
     if (!currentSentence) return;
     const token = currentSentence.tokens.find(t => t.id === chunkId);
     const bijzinFunctie = token?.bijzinFunctie;
@@ -956,7 +956,7 @@ export function useTrainer(): TrainerState {
     const pvNeedsPredicateType = !ladderEnabled && chunkLabels[chunkId] === 'pv'
       && requiresPredicateChoice(currentSentence);
 
-    if (chunkLabels[chunkId] === 'bijzin' && hasBijzinFunctie && !bijzinFunctieLabels[chunkId]) {
+    if (chunkLabels[chunkId] === 'bijzin' && hasBijzinFunctie && (!bijzinFunctieLabels[chunkId] || slot === 'bijzinFunctie')) {
       // Bijzin function slot — any role is valid here (bijv_bep is a legitimate function)
       logInteraction('bijzin_functie_drop', currentSentence.id, `chunk=${chunkId},role=${roleKey}`);
       setBijzinFunctieLabels(prev => ({ ...prev, [chunkId]: roleKey }));
@@ -1189,10 +1189,10 @@ export function useTrainer(): TrainerState {
     setSelectedRole(null);
   };
 
-  const handleTapPlaceChunk = (chunkId: string) => {
+  const handleTapPlaceChunk = (chunkId: string, slot?: 'bijzinFunctie') => {
     if (!selectedRole) return;
     if (showAnswerMode) return;
-    routeChunkDrop(chunkId, selectedRole);
+    routeChunkDrop(chunkId, selectedRole, slot);
     setSelectedRole(null);
   };
 

@@ -35,7 +35,7 @@ interface SentenceChunkProps {
   feedbackMessage?: FeedbackEntry | null;
   isLargeFont?: boolean;
   selectedRole?: string | null; // Currently selected role from tap-to-place
-  onTapPlaceChunk?: (chunkId: string) => void; // Place selected role on a chunk
+  onTapPlaceChunk?: (chunkId: string, slot?: 'bijzinFunctie') => void; // Place selected role on a chunk (or on its bijzinfunctie slot)
   onTapPlaceWord?: (tokenId: string) => void; // Place selected role as sub-label on a word
   splitsDisabled?: boolean; // Disable splitters during drag or tap-to-place
 }
@@ -127,7 +127,7 @@ export const SentenceChunk: React.FC<SentenceChunkProps> = ({
   const chunkId = tokens[0].id;
 
   // Toetsenbordplaatsing: alleen tabbaar als er een geselecteerde rol is om te plaatsen (zelfde route als tikken).
-  const plaatsDoel = (doel: string, className: string) => ({ className: `${className} focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none`, ...(selectedRole && onTapPlaceChunk ? {
+  const plaatsDoel = (doel: string, className: string, slot?: 'bijzinFunctie') => ({ className: `${className} focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none`, ...(selectedRole && onTapPlaceChunk ? {
     role: 'button' as const,
     tabIndex: 0,
     'aria-label': `Plaats de gekozen rol bij ${doel} van "${tokens.map(t => t.text).join(' ')}"`,
@@ -135,7 +135,7 @@ export const SentenceChunk: React.FC<SentenceChunkProps> = ({
       if (e.key !== 'Enter' && e.key !== ' ') return;
       e.preventDefault();
       e.stopPropagation();
-      onTapPlaceChunk(chunkId);
+      onTapPlaceChunk(chunkId, slot);
     },
   } : {}) });
 
@@ -212,7 +212,7 @@ export const SentenceChunk: React.FC<SentenceChunkProps> = ({
             onDropPredicateType?.(e, chunkId);
           }}
           onClick={(e) => {
-            if (assignedPredicateType) {
+            if (assignedPredicateType && !selectedRole) {
               e.stopPropagation();
               onRemovePredicateType?.(chunkId);
             }
@@ -310,16 +310,17 @@ export const SentenceChunk: React.FC<SentenceChunkProps> = ({
             onDropBijzinFunctie(e, chunkId);
           }}
           onClick={(e) => {
-            if (assignedBijzinFunctie) {
-              e.stopPropagation();
-              onRemoveBijzinFunctie(chunkId);
-            }
+            if (!assignedBijzinFunctie) return;
+            e.stopPropagation();
+            // Met een gekozen rol vervangt de tik de functie; alleen zonder keuze wist hij haar.
+            if (selectedRole && onTapPlaceChunk) onTapPlaceChunk(chunkId, 'bijzinFunctie');
+            else onRemoveBijzinFunctie(chunkId);
           }}
         >
           {assignedBijzinFunctie ? (
             <div className="flex items-center gap-2 w-full justify-center px-2 relative group/functie">
               <span className="text-[10px] text-slate-400 dark:text-slate-500 mr-1">functie:</span>
-              <span {...plaatsDoel('de bijzinfunctie', 'relative z-10')}>{assignedBijzinFunctie.label}</span>
+              <span {...plaatsDoel('de bijzinfunctie', 'relative z-10', 'bijzinFunctie')}>{assignedBijzinFunctie.label}</span>
               <button
                 onClick={(e) => { e.stopPropagation(); onRemoveBijzinFunctie(chunkId); }}
                 className="hidden group-hover/functie:flex absolute right-0 hover:bg-black/10 dark:hover:bg-white/10 rounded-full w-6 h-6 items-center justify-center transition-colors z-20 text-[10px] focus-visible:ring-2 focus-visible:ring-blue-500"
@@ -330,7 +331,7 @@ export const SentenceChunk: React.FC<SentenceChunkProps> = ({
               </button>
             </div>
           ) : (
-            <span {...plaatsDoel('de bijzinfunctie', 'text-[10px]')}>Sleep functie hier (bijv. LV, BWB)</span>
+            <span {...plaatsDoel('de bijzinfunctie', 'text-[10px]', 'bijzinFunctie')}>Sleep functie hier (bijv. LV, BWB)</span>
           )}
         </div>
       )}
