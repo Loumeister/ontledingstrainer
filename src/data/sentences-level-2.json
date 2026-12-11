@@ -1622,73 +1622,69 @@
     ]
   },
   {
-    "id": 91,
-    "label": "Zin 91: Meesterwerk",
+    "id": 521,
+    "label": "Zin 521: Meesterwerk",
     "predicateType": "WG",
     "level": 2,
     "tokens": [
       {
-        "id": "s91t1",
-        "text": "De",
-        "role": "ow"
-      },
-      {
-        "id": "s91t2",
-        "text": "kunsthistoricus",
-        "role": "ow"
-      },
-      {
-        "id": "s91t3",
-        "text": "beschrijft",
-        "role": "pv"
-      },
-      {
-        "id": "s91t4",
-        "text": "dat",
-        "role": "lv",
-        "subRole": "bijv_bep",
-        "bijvBepTarget": "s91t5"
-      },
-      {
-        "id": "s91t5",
-        "text": "schilderij",
-        "role": "lv"
-      },
-      {
-        "id": "s91t6",
-        "text": "in",
+        "id": "s521t1",
+        "text": "In",
         "role": "bwb"
       },
       {
-        "id": "s91t7",
+        "id": "s521t2",
         "text": "deze",
         "role": "bwb",
         "subRole": "bijv_bep",
-        "bijvBepTarget": "s91t8"
+        "bijvBepTarget": "s521t3"
       },
       {
-        "id": "s91t8",
+        "id": "s521t3",
         "text": "brochure",
         "role": "bwb"
       },
       {
-        "id": "s91t9",
-        "text": "als",
-        "role": "vv",
-        "alternativeRole": "bwb",
-        "newChunk": true
+        "id": "s521t4",
+        "text": "vergelijken",
+        "role": "pv"
       },
       {
-        "id": "s91t10",
+        "id": "s521t5",
+        "text": "de",
+        "role": "ow"
+      },
+      {
+        "id": "s521t6",
+        "text": "kunsthistorici",
+        "role": "ow"
+      },
+      {
+        "id": "s521t7",
+        "text": "dat",
+        "role": "lv",
+        "subRole": "bijv_bep",
+        "bijvBepTarget": "s521t8"
+      },
+      {
+        "id": "s521t8",
+        "text": "schilderij",
+        "role": "lv"
+      },
+      {
+        "id": "s521t9",
+        "text": "met",
+        "role": "vv"
+      },
+      {
+        "id": "s521t10",
         "text": "een",
-        "role": "vv",
-        "alternativeRole": "bwb"
+        "role": "vv"
       },
       {
-        "id": "s91t11",
+        "id": "s521t11",
         "text": "meesterwerk.",
-        "role": "vv",
-        "alternativeRole": "bwb"
+        "role": "vv"
       }
     ]
   },
@@ -5538,43 +5534,40 @@
     ]
   },
   {
-    "id": 438,
-    "label": "Zin 438: VV vs BWB paar 2B",
+    "id": 522,
+    "label": "Zin 522: VV vs BWB paar 2B",
     "predicateType": "WG",
     "level": 2,
     "tokens": [
       {
-        "id": "s438t1",
+        "id": "s522t1",
         "text": "De",
         "role": "ow"
       },
       {
-        "id": "s438t2",
+        "id": "s522t2",
         "text": "ouders",
         "role": "ow"
       },
       {
-        "id": "s438t3",
-        "text": "springen",
+        "id": "s522t3",
+        "text": "wachten",
         "role": "pv"
       },
       {
-        "id": "s438t4",
+        "id": "s522t4",
         "text": "op",
-        "role": "bwb",
-        "alternativeRole": "vv"
+        "role": "bwb"
       },
       {
-        "id": "s438t5",
-        "text": "de",
-        "role": "bwb",
-        "alternativeRole": "vv"
+        "id": "s522t5",
+        "text": "het",
+        "role": "bwb"
       },
       {
-        "id": "s438t6",
-        "text": "bus.",
-        "role": "bwb",
-        "alternativeRole": "vv"
+        "id": "s522t6",
+        "text": "schoolplein.",
+        "role": "bwb"
       }
     ]
   },
@@ -6044,63 +6037,55 @@
     ]
   },
   {
-    "id": 505,
-    "label": "Zin 505: De juf stelt de nieuwe leerling aan de klas voor",
+    "id": 524,
+    "label": "Zin 524: De juf stelt de klas de nieuwe leerling voor",
     "predicateType": "WG",
     "level": 2,
     "tokens": [
       {
-        "id": "s505t1",
+        "id": "s524t1",
         "text": "De",
         "role": "ow"
       },
       {
-        "id": "s505t2",
+        "id": "s524t2",
         "text": "juf",
         "role": "ow"
       },
       {
-        "id": "s505t3",
+        "id": "s524t3",
         "text": "stelt",
         "role": "pv"
       },
       {
-        "id": "s505t4",
+        "id": "s524t4",
+        "text": "de",
+        "role": "mv"
+      },
+      {
+        "id": "s524t5",
+        "text": "klas",
+        "role": "mv"
+      },
+      {
+        "id": "s524t6",
         "text": "de",
         "role": "lv"
       },
       {
-        "id": "s505t5",
+        "id": "s524t7",
         "text": "nieuwe",
         "role": "lv",
         "subRole": "bijv_bep",
-        "bijvBepTarget": "s505t6"
+        "bijvBepTarget": "s524t8"
       },
       {
-        "id": "s505t6",
+        "id": "s524t8",
         "text": "leerling",
         "role": "lv"
       },
       {
-        "id": "s505t7",
-        "text": "aan",
-        "role": "mv",
-        "alternativeRole": "vv"
-      },
-      {
-        "id": "s505t8",
-        "text": "de",
-        "role": "mv",
-        "alternativeRole": "vv"
-      },
-      {
-        "id": "s505t9",
-        "text": "klas",
-        "role": "mv",
-        "alternativeRole": "vv"
-      },
-      {
-        "id": "s505t10",
+        "id": "s524t9",
         "text": "voor.",
         "role": "wg"
       }

@@ -34,7 +34,7 @@ describe('zinnendata — identiteit', () => {
 
 describe('zinnendata — eigen annotatie is na te maken', () => {
   it('rekent het antwoord volgens de annotatie in elke zin volledig goed', () => {
-    // Vangt o.a. een alternativeRole die de verplichte knip met het vorige zinsdeel opheft (zin 91).
+    // Vangt o.a. een alternativeRole die de verplichte knip met het vorige zinsdeel opheft.
     const fout = all.flatMap(s => {
       const splits = new Set<number>();
       s.tokens.forEach((t, i) => { const n = s.tokens[i + 1]; if (n && (n.role !== t.role || n.newChunk)) splits.add(i); });
@@ -146,6 +146,8 @@ describe('zinnendata — gold-set 2026-09 (blinde docentbeoordeling)', () => {
     // Gebruiksgegevens, docentnotities en rapporten zijn alleen op zin-id opgeslagen.
     // 81 → 518 (NG → WG met BWB), 304 → 519 (VV → MV), 5008 → 520 (BWB → VV), 442 → 517 (andere zin).
     expect(all.filter(s => [81, 304, 442, 5008].includes(s.id))).toEqual([]);
+    // #186: zinnen met twee verdedigbare lezingen zijn herschreven: 91 → 521, 438 → 522, 448 → 523, 505 → 524.
+    expect(all.filter(s => [91, 438, 448, 505].includes(s.id))).toEqual([]);
     expect(byId(518).tokens.map(t => t.text).join(' ')).toBe('De journalist noemde de politicus tijdens het debat een gevaarlijke populist.');
     expect(byId(519).tokens.map(t => t.text).join(' ')).toBe('Door die ex-voetballer wordt aan de kijker een geweldige analyse gegeven.');
     expect(byId(520).tokens.map(t => t.text).join(' ')).toBe('Wij luisteren naar muziek.');
@@ -162,15 +164,25 @@ describe('zinnendata — gold-set 2026-09 (blinde docentbeoordeling)', () => {
   });
 
   it.each([
-    [91, ['als', 'een', 'meesterwerk.'], 'vv', 'bwb'],
-    [438, ['op', 'de', 'bus.'], 'bwb', 'vv'],
-    [448, ['voor', 'deze', 'mannen'], 'bwb', 'mv'],
-    [505, ['aan', 'de', 'klas'], 'mv', 'vv'],
-  ] as const)('zin %i: beide verdedigbare lezingen worden goedgekeurd', (id, words, role, alt) => {
-    const chunk = byId(id).tokens.filter(t => (words as readonly string[]).includes(t.text) && t.role === role);
+    [521, ['met', 'een', 'meesterwerk.'], 'vv', 'bwb'],
+    [522, ['op', 'het', 'schoolplein.'], 'bwb', 'vv'],
+    [523, ['na', 'drie', 'lessen'], 'bwb', 'mv'],
+    [524, ['de', 'klas'], 'mv', 'vv'],
+  ] as const)('zin %i keurt alleen de ene lezing goed (opvolger van een zin met twee lezingen, #186)', (id, words, role, oud) => {
+    const s = byId(id);
+    expect(s.tokens.some(t => t.alternativeRole)).toBe(false);
+    const chunk = s.tokens.filter(t => (words as readonly string[]).includes(t.text) && t.role === role);
     expect(chunk.map(t => t.text)).toEqual(words);
     // Zelfde regel als de leerlingbeoordeling: élk woord van het zinsdeel moet het label toestaan.
-    for (const label of [role, alt]) expect(chunk.every(t => roleMatchesToken(label, t))).toBe(true);
+    expect(chunk.every(t => roleMatchesToken(role, t))).toBe(true);
+    expect(chunk.some(t => roleMatchesToken(oud, t))).toBe(false);
+  });
+
+  it('VV/BWB-paar 2 heeft weer contrast: wachten op de bus (VV, 437) tegenover wachten op het schoolplein (BWB, 522)', () => {
+    const pp = (id: number) => byId(id).tokens.slice(3).map(t => [t.text, t.role, t.alternativeRole]);
+    expect(byId(522).tokens.map(t => t.text).join(' ')).toBe('De ouders wachten op het schoolplein.');
+    expect(pp(437)).toEqual([['op', 'vv', undefined], ['de', 'vv', undefined], ['bus.', 'vv', undefined]]);
+    expect(pp(522)).toEqual([['op', 'bwb', undefined], ['het', 'bwb', undefined], ['schoolplein.', 'bwb', undefined]]);
   });
 
   it('VV/BWB-paar 3 houdt zijn contrast zonder tweede lezing: denken aan (VV, 441) tegenover zitten aan (BWB, 517)', () => {
@@ -178,10 +190,6 @@ describe('zinnendata — gold-set 2026-09 (blinde docentbeoordeling)', () => {
     expect(byId(517).tokens.map(t => t.text).join(' ')).toBe('De leerlingen zitten aan de tafel.');
     expect(pp(441).map(t => [t.text, t.role, t.alternativeRole])).toEqual([['aan', 'vv', undefined], ['de', 'vv', undefined], ['toets.', 'vv', undefined]]);
     expect(pp(517).map(t => [t.text, t.role, t.alternativeRole])).toEqual([['aan', 'bwb', undefined], ['de', 'bwb', undefined], ['tafel.', 'bwb', undefined]]);
-  });
-
-  it('staat met de tweede lezing VV op een niveau waar VV kiesbaar is (zin 505)', () => {
-    expect(ROLES_PER_LEVEL[byId(505).level]).toContain('vv');
   });
 
   it('annoteert noemen + naamwoordgroep overal als WG met BWB (zinnen 518, 312)', () => {

@@ -23,7 +23,7 @@ OW = S, PV = V, eerste LV of MV = O. Alles waar de PV vóór het OW staat, is in
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Instap (0) | 14 | 19 | 7 | 10 | 2 | 0 | 0 |
 | Basis (1) | 53 | 23 | 25 | 8 | 7 | 0 | 0 |
-| Middel (2) | 25 | 63 | 15 | 13 | 7 | 2 | 3 |
+| Middel (2) | 24 | 63 | 16 | 13 | 7 | 2 | 3 |
 | Hoog (3) | 16 | 19 | 1 | 4 | 1 | 2 | 3 |
 | Samengesteld (4) | 6 | 8 | 4 | 4 | 0 | 0 | 0 |
 
@@ -59,7 +59,7 @@ OW = S, PV = V, eerste LV of MV = O. Alles waar de PV vóór het OW staat, is in
 | juiste volgorde | 43, 44, 45, 46, 47, 48 |
 | lijdende vorm: MV zonder LV | 507, 508, 509, 510, 511, 512, 513, 514, 515, 516 |
 | lijdende vorm: WG, geen NG | 475 |
-| LV en MV zijn allebei personen | 505 |
+| LV en MV zijn allebei personen | 524 |
 | nevenschikking | 323, 324, 325, 326, 332, 333, 334, 335, 336, 340, 341, 402, 403, 406, 408, 409, 465 |
 | ow op afstand | 327, 328, 412, 413 |
 | samengestelde tijd | 449, 452, 454, 455, 456, 457, 458, 459, 467, 468, 477, 488, 495, 503, 504 |
@@ -211,7 +211,6 @@ OW = S, PV = V, eerste LV of MV = O. Alles waar de PV vóór het OW staat, is in
 | 445 | Jonas lijkt een jofele vent. | OW · PV · NG | NG |
 | 446 | Cindy is programmeur in Bangladesh. | OW · PV · NG · BWB | NG |
 | 447 | Praktische opdrachten zijn voor deze klas heel moeilijk. | OW · PV · BWB · NG | NG |
-| 448 | Breien is voor deze mannen een eitje. | OW · PV · BWB · NG | NG |
 | 467 | De trein is vertrokken. | OW · PV · WG | WG |
 | 468 | Is de wedstrijd begonnen? | PV · OW · WG | WG |
 | 469 | Wie heeft gewonnen? | OW · PV · WG | WG |
@@ -250,6 +249,7 @@ OW = S, PV = V, eerste LV of MV = O. Alles waar de PV vóór het OW staat, is in
 | 503 | Gisteren heeft mijn oom mij een horloge gegeven. | BWB · PV · OW · MV · LV · WG | WG |
 | 504 | Heb jij je tante al een kaart gestuurd? | PV · OW · MV · BWB · LV · WG | WG |
 | 506 | De postbode zal ons het pakket morgen bezorgen. | OW · PV · MV · LV · BWB · WG | WG |
+| 523 | Breien is na drie lessen een eitje. | OW · PV · BWB · NG | NG |
 
 ### Middel (2)
 
@@ -284,7 +284,6 @@ OW = S, PV = V, eerste LV of MV = O. Alles waar de PV vóór het OW staat, is in
 | 88 | Ik probeer al maanden mijn conditie te verbeteren. | OW · PV · BWB · LV · WG | WG |
 | 89 | Het team is na de nederlaag volledig gebroken. | OW · PV · BWB · NG | NG |
 | 90 | Het terugvinden van vogelnesten blijft een moeilijke klus. | OW · PV · NG | NG |
-| 91 | De kunsthistoricus beschrijft dat schilderij in deze brochure als een meesterwerk. | OW · PV · LV · BWB · VZV | WG |
 | 92 | Vier ervaren cybersecurityonderzoekers probeerden het wifi-netwerk van de universiteit te testen. | OW · PV · LV · WG | WG |
 | 93 | Door die bril lijkt hij heel erg op zo’n professor. | BWB · PV · OW · BWB · VZV | WG |
 | 94 | De verslaggevers verweten hem zijn gebrekkige historische kennis. | OW · PV · MV · LV | WG |
@@ -359,7 +358,6 @@ OW = S, PV = V, eerste LV of MV = O. Alles waar de PV vóór het OW staat, is in
 | 435 | De spelers luisteren naar de trainer. | OW · PV · VZV | WG |
 | 436 | De spelers lopen naar de trainer. | OW · PV · BWB | WG |
 | 437 | De ouders wachten op de bus. | OW · PV · VZV | WG |
-| 438 | De ouders springen op de bus. | OW · PV · BWB | WG |
 | 441 | De leerlingen denken aan de toets. | OW · PV · VZV | WG |
 | 449 | Roosmarijn is alsnog manager geworden. | OW · PV · BWB · NG · NG | NG |
 | 451 | Met die kleuren is het bos prachtig dit seizoen. | BWB · PV · OW · NG · BWB | NG |
@@ -369,7 +367,6 @@ OW = S, PV = V, eerste LV of MV = O. Alles waar de PV vóór het OW staat, is in
 | 457 | Mijn vader is nu ook fan van Antoon geworden. | OW · PV · BWB · NG · NG | NG |
 | 458 | Gisteren is Francisca heel de dag vrolijk gebleven. | BWB · PV · OW · BWB · NG · NG | NG |
 | 459 | Met twee linkerhanden word je nooit een goede bouwvakker. | BWB · PV · OW · BWB · NG | NG |
-| 505 | De juf stelt de nieuwe leerling aan de klas voor. | OW · PV · LV · MV · WG | WG |
 | 507 | Aan de winnaar werd een beker uitgereikt. | MV · PV · OW · WG | WG |
 | 508 | Hem werd de toegang geweigerd. | MV · PV · OW · WG | WG |
 | 509 | Mij is een nieuwe kans gegeven. | MV · PV · OW · WG | WG |
@@ -383,6 +380,9 @@ OW = S, PV = V, eerste LV of MV = O. Alles waar de PV vóór het OW staat, is in
 | 517 | De leerlingen zitten aan de tafel. | OW · PV · BWB | WG |
 | 518 | De journalist noemde de politicus tijdens het debat een gevaarlijke populist. | OW · PV · LV · BWB · BWB | WG |
 | 520 | Wij luisteren naar muziek. | OW · PV · VZV | WG |
+| 521 | In deze brochure vergelijken de kunsthistorici dat schilderij met een meesterwerk. | BWB · PV · OW · LV · VZV | WG |
+| 522 | De ouders wachten op het schoolplein. | OW · PV · BWB | WG |
+| 524 | De juf stelt de klas de nieuwe leerling voor. | OW · PV · MV · LV · WG | WG |
 
 ### Hoog (3)
 
