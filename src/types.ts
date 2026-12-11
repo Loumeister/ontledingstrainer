@@ -88,6 +88,8 @@ export interface SentenceResult {
   isPerfect: boolean;
   mistakes: Record<string, number>;
   showAnswerUsed: boolean;
+  /** Een latere controle van deze zin was volledig goed; score en chunkStatus blijven de eerste poging. */
+  repaired?: boolean;
   /** User's chunk labels keyed by first token ID */
   userLabels: PlacementMap;
   /** User's WG/NG gezegdetype choice on PV chunks, keyed by the PV chunk's first token ID */

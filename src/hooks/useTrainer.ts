@@ -57,6 +57,7 @@ import {
 export type { ChunkData, ValidationResult };
 export type AppStep = 'split' | 'label';
 export type Mode = 'free' | 'session';
+import { markRepaired } from '../logic/markRepaired';
 import { PredicateMode, filterSentences, defaultIncludeVV, getFocusAvailability, FocusKey, FocusAvailability } from '../logic/sentenceFilter';
 export type { PredicateMode };
 /** Tracks how a session was started so results can be labelled accordingly. */
@@ -1370,6 +1371,9 @@ export function useTrainer(): TrainerState {
       }
       const splitErrorCount = Object.values(vResult.chunkStatus).filter(s => s === 'incorrect-split').length;
       recordAttempt(currentSentence.id, vResult.isPerfect, currentMistakes, splitErrorCount);
+    } else if (mode === 'session' && vResult.isPerfect) {
+      // Later check fully correct: only note the repair; score and report keep the first attempt.
+      setSessionSentenceResults(prev => markRepaired(prev, currentSentence.id));
     }
   };
 

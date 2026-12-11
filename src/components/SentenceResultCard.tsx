@@ -93,6 +93,11 @@ export const SentenceResultCard: React.FC<SentenceResultCardProps> = ({ result, 
             ? 'Antwoord bekeken'
             : `${score}/${total}`}
         </span>
+        {result.repaired && (
+          <span className="text-xs text-green-700 dark:text-green-300 shrink-0">
+            Daarna hersteld
+          </span>
+        )}
         {hasDetails && (
           <span className={`text-slate-400 dark:text-slate-500 transition-transform text-xs ${expanded ? 'rotate-180' : ''}`}>
             &#9660;

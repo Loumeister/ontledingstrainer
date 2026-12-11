@@ -354,7 +354,7 @@ export const ScoreScreen: React.FC<ScoreScreenProps> = ({
             </div>
 
             <p className="text-slate-500 dark:text-slate-400">
-              {sessionStats.correct} van de {sessionStats.total} zinsdelen goed
+              Eerste poging: {sessionStats.correct} van de {sessionStats.total} zinsdelen goed
             </p>
 
             {/* Eigen Record sticker */}
