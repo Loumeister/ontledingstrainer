@@ -3515,50 +3515,47 @@
     ]
   },
   {
-    "id": 448,
-    "label": "Zin 448: Breien is voor deze mannen een eitje",
+    "id": 523,
+    "label": "Zin 523: Breien is na drie lessen een eitje",
     "predicateType": "NG",
     "level": 1,
     "tokens": [
       {
-        "id": "s448t1",
+        "id": "s523t1",
         "text": "Breien",
         "role": "ow"
       },
       {
-        "id": "s448t2",
+        "id": "s523t2",
         "text": "is",
         "role": "pv",
         "subRole": "wwd"
       },
       {
-        "id": "s448t3",
-        "text": "voor",
-        "role": "bwb",
-        "alternativeRole": "mv"
+        "id": "s523t3",
+        "text": "na",
+        "role": "bwb"
       },
       {
-        "id": "s448t4",
-        "text": "deze",
+        "id": "s523t4",
+        "text": "drie",
         "role": "bwb",
-        "alternativeRole": "mv",
         "subRole": "bijv_bep",
-        "bijvBepTarget": "s448t5"
+        "bijvBepTarget": "s523t5"
       },
       {
-        "id": "s448t5",
-        "text": "mannen",
-        "role": "bwb",
-        "alternativeRole": "mv"
+        "id": "s523t5",
+        "text": "lessen",
+        "role": "bwb"
       },
       {
-        "id": "s448t6",
+        "id": "s523t6",
         "text": "een",
         "role": "ng",
         "subRole": "nwd"
       },
       {
-        "id": "s448t7",
+        "id": "s523t7",
         "text": "eitje.",
         "role": "ng",
         "subRole": "nwd"
