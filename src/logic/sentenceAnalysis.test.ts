@@ -6,8 +6,9 @@ import {
   computeRecurringErrorStudents,
   getSentenceSols,
 } from './sentenceAnalysis';
-import { buildUserChunks } from './validation';
-import type { Token, Sentence } from '../types';
+import { buildUserChunks, validateAnswer } from './validation';
+import { buildSol } from '../services/sessionReport';
+import type { Token, Sentence, SentenceResult } from '../types';
 
 // --- Helper factories ---
 
@@ -233,6 +234,44 @@ describe('compareSentence', () => {
     );
     const result = compareSentence(sentence, { sp: [], lb: { s42w0: 'pv' } });
     expect(result.sentenceId).toBe(42);
+  });
+
+  // #187: validateAnswer accepts a role dropped on a word as the zinsdeel label.
+  describe('with the app status per chunk (st)', () => {
+    const sentence = makeSentence([
+      makeToken({ id: 's1w0', text: 'De', role: 'ow' }),
+      makeToken({ id: 's1w1', text: 'kat', role: 'ow' }),
+      makeToken({ id: 's1w2', text: 'slaapt', role: 'pv' }),
+    ]);
+    // 'ow' is on the word "kat", not on the zinsdeel "De kat"
+    const { result } = validateAnswer(sentence, new Set([1]), { s1w2: 'pv' }, { s1w1: 'ow' }, false);
+    const sol = buildSol({
+      sentence, chunkStatus: result.chunkStatus, splitIndices: [1], userLabels: { s1w2: 'pv' },
+    } as unknown as SentenceResult);
+
+    it('does not count a word label the app approved as a benoemingsfout', () => {
+      expect(sol.st).toBe('cc');
+      const comparison = compareSentence(sentence, sol);
+      expect(comparison.summary.labelErrors).toBe(0);
+      expect(comparison.tokenComparisons.every(tc => tc.errorType === 'correct')).toBe(true);
+    });
+
+    it('keeps recomputing the label for old reports without st', () => {
+      const comparison = compareSentence(sentence, { sp: sol.sp, lb: sol.lb });
+      expect(comparison.summary.labelErrors).toBe(1);
+      expect(comparison.tokenComparisons[0].errorType).toBe('benoeming');
+    });
+
+    it('takes the app verdict over the recomputed label', () => {
+      const comparison = compareSentence(sentence, { sp: [1], lb: { s1w0: 'ow', s1w2: 'pv' }, st: 'cr' });
+      expect(comparison.summary.labelErrors).toBe(1);
+      expect(comparison.tokenComparisons[2].errorType).toBe('benoeming');
+    });
+
+    it('ignores a st that does not fit the chunks', () => {
+      const comparison = compareSentence(sentence, { sp: sol.sp, lb: sol.lb, st: 'c' });
+      expect(comparison.summary.labelErrors).toBe(1);
+    });
   });
 });
 
