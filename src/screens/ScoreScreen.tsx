@@ -13,7 +13,7 @@ import {
 } from '../services/sessionHistory';
 import { practicedRoleOutcomes, RoleMasteryStore } from '../services/rolemastery';
 import { findHistoryStudentId, loadRoleConfidencesFor, type RoleTally } from '../logic/adaptiveSelection';
-import { buildReport, encodeReport } from '../services/sessionReport';
+import { buildReport, buildSol, encodeReport } from '../services/sessionReport';
 import { getScriptUrl } from '../services/googleDriveSync';
 import { getLadderStage } from '../logic/rollenladder';
 
@@ -199,11 +199,7 @@ export const ScoreScreen: React.FC<ScoreScreenProps> = ({
     const sentenceIds = sessionQueue.map(s => s.id);
     const hint = sessionSentenceResults.filter(r => r.showAnswerUsed).length;
     const res = sessionSentenceResults.map(r => ({ sid: r.sentence.id, ok: r.isPerfect }));
-    const sols = sessionSentenceResults.map(r => ({
-      sid: r.sentence.id,
-      sp: r.splitIndices,
-      lb: r.userLabels as Record<string, string>,
-    }));
+    const sols = sessionSentenceResults.map(buildSol);
     const report = buildReport(
       studentNameProp.trim(),
       sessionStats.correct,

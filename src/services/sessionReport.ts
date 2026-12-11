@@ -7,6 +7,8 @@
  * Format: base64url-encoded JSON with a version prefix ("v1:").
  */
 
+import type { SentenceResult, ValidationState } from '../types';
+
 export interface SessionReport {
   /** Version tag for forward-compat */
   v: 1;
@@ -42,12 +44,36 @@ export interface SessionReport {
     sp: number[];
     /** chunkFirstTokenId → roleKey as submitted by the student */
     lb: Record<string, string>;
+    /**
+     * Status validateAnswer gave each student chunk, one letter per chunk in
+     * sentence order (see CHUNK_STATUS_CODES). Missing in older reports.
+     */
+    st?: string;
   }>;
   /** Session source: how the session was started (pool / json / selected / shared) */
   src?: 'pool' | 'json' | 'selected' | 'shared';
 }
 
 const STORAGE_KEY = 'zinsontleding_reports_v1';
+
+/** One letter per chunk status, to keep the report code short enough to send as a URL. */
+export const CHUNK_STATUS_CODES: Record<NonNullable<ValidationState>, string> = {
+  correct: 'c',
+  'incorrect-role': 'r',
+  'incorrect-split': 's',
+  warning: 'w',
+};
+
+/** The sols entry for one checked sentence. */
+export function buildSol(r: SentenceResult): NonNullable<SessionReport['sols']>[number] {
+  return {
+    sid: r.sentence.id,
+    sp: r.splitIndices,
+    lb: r.userLabels as Record<string, string>,
+    // chunkStatus has integer keys, so Object.values runs in chunk order
+    st: Object.values(r.chunkStatus).map(s => (s ? CHUNK_STATUS_CODES[s] : '-')).join(''),
+  };
+}
 
 // --- Encode / Decode ---
 
@@ -161,7 +187,7 @@ export function buildReport(
     res?: Array<{ sid: number; ok: boolean }>;
     hint?: number;
     dur?: number;
-    sols?: Array<{ sid: number; sp: number[]; lb: Record<string, string> }>;
+    sols?: SessionReport['sols'];
     src?: SessionReport['src'];
   },
 ): SessionReport {
