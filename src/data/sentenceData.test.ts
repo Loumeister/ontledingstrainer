@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { Sentence } from '../types';
 import { getBijzinAnalyseProblems, getBijzinTokenGroups } from '../logic/bijzinAnalysis';
-import { BETREKKELIJKE_BIJZIN_LEVEL, roleMatchesToken, validateAnswer, getExpectedPredicateType } from '../logic/validation';
+import { BETREKKELIJKE_BIJZIN_LEVEL, getConsistentRole, roleMatchesToken, validateAnswer, getExpectedPredicateType } from '../logic/validation';
 import { ROLES_PER_LEVEL } from '../constants';
 import level0 from './sentences-level-0.json';
 import level1 from './sentences-level-1.json';
@@ -307,6 +307,15 @@ describe('zinnendata — lidwoordachtige woorden als bijvoeglijke bepaling', () 
           && !['pv', 'bijzin', 'vw_neven'].includes(t.role);
       })
       .map(t => `${s.id}:${t.text}`));
+    expect(offenders).toEqual([]);
+  });
+});
+
+describe('zinnendata — alternativeRole overbrugt geen zinsdeelgrens', () => {
+  it('laat getConsistentRole twee aangrenzende tokens met verschillende rol zonder newChunk niet samenvoegen', () => {
+    const offenders = all.flatMap(s => s.tokens.slice(1)
+      .filter((t, i) => !t.newChunk && t.role !== s.tokens[i].role && getConsistentRole([s.tokens[i], t]) !== null)
+      .map(t => `${s.id}:${t.id}`));
     expect(offenders).toEqual([]);
   });
 });
