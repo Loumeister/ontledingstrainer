@@ -158,7 +158,7 @@ for (const [scherm, viewport] of Object.entries(schermen)) {
           await foto('08-hersteld');
           await kies(knop('Volgende'));
           await expect(page.getByRole('heading', { name: /Sessie Voltooid/ })).toBeVisible();
-          await expect(page.getByText((delen.length - 1) + ' van de ' + delen.length + ' zinsdelen goed', { exact: true }).first()).toBeVisible();
+          await expect(page.getByText('Eerste poging: ' + (delen.length - 1) + ' van de ' + delen.length + ' zinsdelen goed', { exact: true }).first()).toBeVisible();
           await foto('09-score');
         });
       }
