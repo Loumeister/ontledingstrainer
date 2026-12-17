@@ -6,12 +6,16 @@
  * Key concepts:
  * - Expected chunks: derived from Sentence.tokens (role + newChunk flags)
  * - Student chunks: derived from sols entry (sp[] split indices + lb{} labels)
+ * - Label verdict: the stored app status (st) when present, else recomputed
  * - Comparison walks tokens left-to-right, detecting split and label mismatches
  */
 
 import type { RoleKey, Sentence } from '../types';
 import { ROLES } from '../constants';
 import { roleMatchesToken } from './validation';
+import { CHUNK_STATUS_CODES, type SessionReport } from '../services/sessionReport';
+
+type Sol = Omit<NonNullable<SessionReport['sols']>[number], 'sid'>;
 
 // ---------------------------------------------------------------------------
 // Types
@@ -143,10 +147,12 @@ export function buildStudentChunks(
 
 export function compareSentence(
   sentence: Sentence,
-  sol: { sp: number[]; lb: Record<string, string> },
+  sol: Sol,
 ): SentenceComparisonResult {
   const expectedChunks = buildExpectedChunks(sentence);
   const studentChunks = buildStudentChunks(sentence, sol);
+  // Older reports have no st; a st that does not fit the chunks is ignored too.
+  const st = sol.st?.length === studentChunks.length ? sol.st : undefined;
 
   // Build per-token comparison data
   const tokenComparisons: TokenComparison[] = [];
@@ -198,8 +204,15 @@ export function compareSentence(
     const coveredTokens = sentence.tokens.filter((_, j) =>
       expectedChunkIndexForToken[j] === expectedChunkIndexForToken[i]
       && studentChunkIndexForToken[j] === studentChunkIndexForToken[i]);
-    const labelMatch = studentRole !== null
+    const recomputedMatch = studentRole !== null
       && coveredTokens.every(t => roleMatchesToken(studentRole as RoleKey, t));
+    // Het oordeel van de app gaat voor (#187): validateAnswer keurt ook een rol
+    // op een los woord goed als zinsdeellabel, en die woordlabels staan niet in lb.
+    // Een waarschuwing op een zinsdeel zonder label betekent zo'n goedgekeurd woordlabel.
+    const status = st?.[studentChunkIndexForToken[i]];
+    const labelMatch = status === CHUNK_STATUS_CODES.correct ? true
+      : status === CHUNK_STATUS_CODES['incorrect-role'] ? false
+      : recomputedMatch || (status === CHUNK_STATUS_CODES.warning && studentRole === null);
 
     let errorType: ErrorType = 'correct';
     if (!splitMatch && !labelMatch) {
@@ -265,8 +278,8 @@ export interface SentenceSolWithMeta {
   klas?: string;
   /** ISO-8601 timestamp of the session */
   timestamp: string;
-  /** Raw solution: split indices and chunk labels submitted by the student */
-  sol: { sp: number[]; lb: Record<string, string> };
+  /** Raw solution: split indices, chunk labels and (newer reports) the app's chunk status */
+  sol: Sol;
 }
 
 /**
@@ -282,7 +295,7 @@ export function getSentenceSols(
     initiaal?: string;
     klas?: string;
     ts: string;
-    sols?: Array<{ sid: number; sp: number[]; lb: Record<string, string> }>;
+    sols?: SessionReport['sols'];
   }>,
 ): SentenceSolWithMeta[] {
   const result: SentenceSolWithMeta[] = [];
@@ -294,7 +307,7 @@ export function getSentenceSols(
       studentName: report.name + (report.initiaal ? ` ${report.initiaal}.` : ''),
       klas: report.klas,
       timestamp: report.ts,
-      sol: { sp: matchingSol.sp, lb: matchingSol.lb },
+      sol: { sp: matchingSol.sp, lb: matchingSol.lb, st: matchingSol.st },
     });
   }
   return result.sort((a, b) => b.timestamp.localeCompare(a.timestamp));

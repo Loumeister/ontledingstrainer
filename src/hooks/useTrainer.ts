@@ -19,7 +19,7 @@ import {
   addRoleTally,
   type RoleTally,
 } from '../logic/adaptiveSelection';
-import { buildReport, encodeReport } from '../services/sessionReport';
+import { buildReport, buildSol, encodeReport } from '../services/sessionReport';
 import { postReport, getScriptUrl, shouldAutoSendReport } from '../services/googleDriveSync';
 import { getSessionAdvanceAction, shouldLogAbortOnReset } from '../logic/sessionFlow';
 import { shouldClearSelectedLevelOnLadderToggle } from '../logic/appRoute';
@@ -57,6 +57,7 @@ import {
 export type { ChunkData, ValidationResult };
 export type AppStep = 'split' | 'label';
 export type Mode = 'free' | 'session';
+import { markRepaired } from '../logic/markRepaired';
 import { PredicateMode, filterSentences, defaultIncludeVV, getFocusAvailability, FocusKey, FocusAvailability } from '../logic/sentenceFilter';
 export type { PredicateMode };
 /** Tracks how a session was started so results can be labelled accordingly. */
@@ -835,11 +836,7 @@ export function useTrainer(): TrainerState {
           : undefined;
         const hint = sessionSentenceResults.filter(r => r.showAnswerUsed).length;
         const res = sessionSentenceResults.map(r => ({ sid: r.sentence.id, ok: r.isPerfect }));
-        const sols = sessionSentenceResults.map(r => ({
-          sid: r.sentence.id,
-          sp: r.splitIndices,
-          lb: r.userLabels as Record<string, string>,
-        }));
+        const sols = sessionSentenceResults.map(buildSol);
         const report = buildReport(
           info.name,
           finalCorrect,
@@ -1374,6 +1371,9 @@ export function useTrainer(): TrainerState {
       }
       const splitErrorCount = Object.values(vResult.chunkStatus).filter(s => s === 'incorrect-split').length;
       recordAttempt(currentSentence.id, vResult.isPerfect, currentMistakes, splitErrorCount);
+    } else if (mode === 'session' && vResult.isPerfect) {
+      // Later check fully correct: only note the repair; score and report keep the first attempt.
+      setSessionSentenceResults(prev => markRepaired(prev, currentSentence.id));
     }
   };
 
