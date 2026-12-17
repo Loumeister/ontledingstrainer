@@ -2,6 +2,7 @@
 
 ## BLOKKADES
 
+- **Opgelost in #204:** de toetsenbordproeven bereiken nu de score en worden niet meer overgeslagen. Hieronder staat de situatie ten tijde van de audit.
 - **Alleen toetsenbord loopt vast bij het plaatsen van de persoonsvorm.** De leerling kan de zin kiezen, knippen en het PV-label selecteren. Een volledige ronde met Tab bereikt het PV-blokje nergens. De eerste controle, feedback, tweede poging en score zijn daardoor voor deze invoer niet uitgevoerd. De toetsenbordtests bewijzen waar de route stopt. Playwright registreert deze negen proeven na de screenshot als overgeslagen (`skipped`).
 - De negen combinaties van schermformaat en invoer zijn browserproeven. Er zijn geen fysieke apparaten of leerlingen gebruikt. Touch omvat tikken met geëmuleerde aanraakpunten. Vingerslepen, een schermtoetsenbord dat ruimte inneemt en de frequentie van onbedoelde aanrakingen zijn niet gemeten.
 - Het corpus van niveau 0, 2 en 4 bevat geen meerwoordige PV-chunk. Zin 109 heeft de langste PV-tekst binnen deze niveaus, **verduidelijkte** (14 letters), met een apart, zes woorden lang zinsdeel ernaast.
